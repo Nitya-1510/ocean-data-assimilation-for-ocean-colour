@@ -1,0 +1,11 @@
+# Core (needed to run the synthetic demo and all tests)
+torch>=2.1
+numpy
+pyyaml
+psutil
+pytest
+# Real-data scripts only
+xarray
+netCDF4
+copernicusmarine
+requests

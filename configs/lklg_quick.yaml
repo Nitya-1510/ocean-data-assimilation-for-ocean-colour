@@ -1,0 +1,5 @@
+# Smoke-test configuration: finishes in a few minutes on a CPU. Numbers will NOT be good.
+data: {T: 900, H: 32, W: 32}
+train: {steps_forecast: 60, steps_assim: 120, steps_finetune: 40, batch: 8, val_every: 60, log_every: 20}
+eval: {n_seq: 8, gap_rates: [0.3, 0.7], enoi_members: 100, scaling_grids: [16, 32]}
+run: {name: quick}

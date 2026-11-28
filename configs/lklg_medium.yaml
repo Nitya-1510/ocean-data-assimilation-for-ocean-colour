@@ -1,0 +1,5 @@
+# Medium run used to check that the model actually learns (CPU, ~15 min).
+data: {T: 2500, H: 32, W: 32}
+train: {steps_forecast: 600, steps_assim: 1500, steps_finetune: 400, batch: 16, val_every: 250}
+eval: {n_seq: 16, gap_rates: [0.1, 0.3, 0.5, 0.8], scaling_grids: [16, 32, 48]}
+run: {name: medium}

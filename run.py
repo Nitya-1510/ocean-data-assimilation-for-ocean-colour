@@ -1,0 +1,121 @@
+"""
+run.py -- the single entry point. Stages (run in this order, or `all`):
+
+  data     make (or check) data/processed/dataset.npz        (synthetic demo, or real if you built it)
+  train    stage 1 forecast pretrain -> stage 2 assimilation -> stage 3 long-unroll fine-tune
+  eval     score LKLG and every baseline on identical test cases, plus calibration and cost
+  scaling  cost-versus-grid-size study (the headline experiment)
+  all      data -> train -> eval -> scaling
+
+Examples
+  python run.py --config configs/lklg_quick.yaml --stage all
+  python run.py --config configs/lklg.yaml --stage train --set train.steps_assim=4000
+"""
+import argparse
+import json
+import os
+
+import numpy as np
+import torch
+
+from config import load_config
+from ocean_da.data.dataset import OceanData
+from ocean_da.data.synthetic import make_synthetic
+from ocean_da.evaluation.cost import measure_cost
+from ocean_da.evaluation.evaluate import build_methods, evaluate
+from ocean_da.evaluation.scaling import scaling_study
+from ocean_da.models.registry import build_model
+from ocean_da.reports import tables
+from ocean_da.training.train_assimilation import train_assimilation
+from ocean_da.training.train_forecast import train_forecast
+from ocean_da.utils import count_params, get_device, say, seed_all
+
+
+def stage_data(cfg):
+    if cfg.data.source == "synthetic" and not os.path.exists(cfg.data.path):
+        os.makedirs(os.path.dirname(cfg.data.path), exist_ok=True)
+        d = make_synthetic(cfg.data.T, cfg.data.H, cfg.data.W, cfg.data.n_drivers,
+                           cfg.data.obs_noise, cfg.run.seed, cfg.data.gap)
+        np.savez(cfg.data.path, **d)
+        say(f"wrote synthetic dataset -> {cfg.data.path}")
+    elif not os.path.exists(cfg.data.path):
+        raise FileNotFoundError(f"{cfg.data.path} missing: run scripts/build_dataset.py first (see README)")
+    else:
+        say(f"using existing dataset {cfg.data.path}")
+
+
+def stage_train(cfg, data, dev):
+    model = build_model("lklg", cfg, data).to(dev)
+    say(f"LKLG parameters: {count_params(model):,}")
+    train_forecast(model, data, cfg)
+    train_assimilation(model, data, cfg, cfg.train.steps_assim, cfg.train.lr_assim, cfg.train.unroll, "assim")
+    train_assimilation(model, data, cfg, cfg.train.steps_finetune, cfg.train.lr_finetune,
+                       cfg.train.unroll_finetune, "finetune")
+    os.makedirs(cfg.run.ckpt_dir, exist_ok=True)
+    torch.save(model.state_dict(), os.path.join(cfg.run.ckpt_dir, f"{cfg.run.name}_last.pt"))
+    return model
+
+
+def load_best(cfg, data, dev):
+    model = build_model("lklg", cfg, data).to(dev)
+    for tag in ("best", "last"):
+        p = os.path.join(cfg.run.ckpt_dir, f"{cfg.run.name}_{tag}.pt")
+        if os.path.exists(p):
+            model.load_state_dict(torch.load(p, map_location=dev))
+            say(f"loaded {p}")
+            return model
+    say("WARNING: no checkpoint found; evaluating an untrained model")
+    return model
+
+
+def stage_eval(cfg, data, dev, model):
+    methods = build_methods(cfg, data, model)
+    out = evaluate(cfg, data, methods)
+    out["cost"] = {n: measure_cost(m, data, cfg) for n, m in methods.items()}
+    out["eigenvalues_real"] = model.koopman.eigenvalues().real.max().item()
+    os.makedirs(cfg.run.out_dir, exist_ok=True)
+    out["scores"] = {str(k): v for k, v in out["scores"].items()}
+    json.dump(out, open(os.path.join(cfg.run.out_dir, f"{cfg.run.name}_eval.json"), "w"), indent=2)
+    sc = {float(k): v for k, v in out["scores"].items()}
+    md = "## RMSE\n" + tables.scores_table(sc, "rmse") + "\n\n## Coverage (1 sigma)\n" + \
+         tables.scores_table(sc, "coverage") + "\n\n## Cost\n" + tables.cost_table(out["cost"])
+    open(os.path.join(cfg.run.out_dir, f"{cfg.run.name}_eval.md"), "w").write(md)
+    say(md)
+
+
+def stage_scaling(cfg, dev):
+    rows = scaling_study(cfg, dev)
+    tables.write_csv(rows, os.path.join(cfg.run.out_dir, f"{cfg.run.name}_scaling.csv"))
+    md = tables.scaling_table(rows)
+    open(os.path.join(cfg.run.out_dir, f"{cfg.run.name}_scaling.md"), "w").write(md)
+    say(md)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--config", default=None)
+    ap.add_argument("--stage", default="all", choices=["data", "train", "eval", "scaling", "all"])
+    ap.add_argument("--set", nargs="*", default=[], help="overrides, e.g. train.steps_assim=100")
+    a = ap.parse_args()
+    cfg = load_config(a.config, a.set)
+    seed_all(cfg.run.seed)
+    dev = get_device(cfg.run.device)
+    say(f"device: {dev}")
+    s = a.stage
+    if s != "scaling":
+        stage_data(cfg)   # no-op if the dataset already exists
+    if s == "data":
+        return
+    data = OceanData(cfg.data.path, dev) if s != "scaling" else None
+    model = None
+    if s in ("train", "all"):
+        model = stage_train(cfg, data, dev)
+    if s in ("eval", "all"):
+        model = load_best(cfg, data, dev)
+        stage_eval(cfg, data, dev, model)
+    if s in ("scaling", "all"):
+        stage_scaling(cfg, dev)
+
+
+if __name__ == "__main__":
+    main()
