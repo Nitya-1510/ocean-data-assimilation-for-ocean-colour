@@ -5,7 +5,8 @@ run.py -- the single entry point. Stages (run in this order, or `all`):
   train    stage 1 forecast pretrain -> stage 2 assimilation -> stage 3 long-unroll fine-tune
   eval     score LKLG and every baseline on identical test cases, plus calibration and cost
   scaling  cost-versus-grid-size study (the headline experiment)
-  all      data -> train -> eval -> scaling
+  demo     build demo/site/ (the web pages) from YOUR trained model and the numbers in results/
+  all      data -> train -> eval -> scaling -> demo
 
 Examples
   python run.py --config configs/lklg_quick.yaml --stage all
@@ -91,10 +92,20 @@ def stage_scaling(cfg, dev):
     say(md)
 
 
+def stage_demo(cfg_path):
+    """Bake the trained model's real outputs plus results/*_eval.json and *_scaling.csv into demo/site/."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("export_static", os.path.join("demo", "export_static.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    mod.main(cfg_path or "configs/lklg_medium.yaml")
+    say("open demo/site/LKLG_demo.html in your browser (single file, both pages)")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", default=None)
-    ap.add_argument("--stage", default="all", choices=["data", "train", "eval", "scaling", "all"])
+    ap.add_argument("--stage", default="all", choices=["data", "train", "eval", "scaling", "demo", "all"])
     ap.add_argument("--set", nargs="*", default=[], help="overrides, e.g. train.steps_assim=100")
     a = ap.parse_args()
     cfg = load_config(a.config, a.set)
@@ -102,6 +113,9 @@ def main():
     dev = get_device(cfg.run.device)
     say(f"device: {dev}")
     s = a.stage
+    if s == "demo":
+        stage_demo(a.config)
+        return
     if s != "scaling":
         stage_data(cfg)   # no-op if the dataset already exists
     if s == "data":
@@ -115,6 +129,8 @@ def main():
         stage_eval(cfg, data, dev, model)
     if s in ("scaling", "all"):
         stage_scaling(cfg, dev)
+    if s == "all":
+        stage_demo(a.config)
 
 
 if __name__ == "__main__":
