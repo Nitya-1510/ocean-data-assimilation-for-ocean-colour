@@ -147,6 +147,11 @@ nav a.l.on{color:var(--text);border-bottom:1px solid var(--copper)}nav .wrap{gap
    <div class="kpi"><span>Parameters</span><div id="k3">565,533<small>three training stages</small></div></div>
    <div class="kpi"><span>Pixels seen per day</span><div id="kcloud">-<small>set by the slider</small></div></div>
   </div>
+  <div class="sub" id="metrics" style="margin-top:24px"><h3>ALL METRICS · TEST PERIOD</h3>
+   <p class="s">Pick how much of the map is hidden by cloud. Green marks the best method in each column.</p>
+   <div id="mgaps" style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap"></div>
+   <div style="overflow-x:auto"><table id="mtbl"></table></div>
+   <p class="s" style="margin:14px 0 0" id="mnote"></p></div>
   <div class="note" id="limits"><b>Honest limits</b><span>Synthetic data, one trained model, one seed. At 80–90% cloud cover the simple Linear Kalman filter can win, so try those settings. Real-data download scripts are written but not yet tested on live servers. The optional quantum layer is a classical simulation with no speed claim.</span></div>
  </div>
 </div></section>
@@ -219,8 +224,26 @@ function applyPerf(){const P=window.PERF;if(!P)return;
  $('k1l').textContent='Gain memory · '+P.grid_last;$('k1').innerHTML=P.mem_lklg[P.mem_lklg.length-1]+' MB<small>explicit covariance: '+P.mem_exp[P.mem_exp.length-1]+' MB</small>';
  $('k2l').textContent='Time per field · '+P.grid_last;$('k2').innerHTML=P.ms_lklg[P.ms_lklg.length-1]+' ms<small>explicit EnOI: '+P.ms_exp[P.ms_exp.length-1]+' ms</small>';
  if(P.params)$('k3').innerHTML=P.params.toLocaleString('en-US')+'<small>three training stages</small>'}
+const MNAME={climatology:'Climatology',persistence:'Persistence',linear_kf:'Linear Kalman filter',enoi:'EnOI',enoi_lklg:'EnOI + LKLG',lklg:'LKLG (ours)'};
+const MCOLS=[['rmse','RMSE','min','3'],['bias','Bias','abs','3'],['acc','ACC','max','3'],['coverage','Coverage 1σ','cov','2'],['precision','Precision','max','3'],['recall','Recall','max','3'],['f1','F1','max','3'],['accuracy','Accuracy','max','3']];
+async function loadMetrics(){
+ let M=(window.PERF&&window.PERF.metrics)||null;
+ if(!M){try{M=await get('/api/metrics')}catch(e){M=null}}
+ if(!M||!M.scores){$('metrics').style.display='none';return}
+ const gaps=Object.keys(M.scores).sort((a,b)=>a-b);let cur=gaps.includes('0.5')?'0.5':gaps[0];
+ const draw=()=>{
+  $('mgaps').innerHTML=gaps.map(g=>`<button class="btn ${g===cur?'':'o'} sm" data-g="${g}">${Math.round(g*100)}% cloud</button>`).join('');
+  $('mgaps').querySelectorAll('button').forEach(b=>b.onclick=()=>{cur=b.dataset.g;draw()});
+  const S=M.scores[cur],ms=Object.keys(S),best={};
+  MCOLS.forEach(([k,,mode])=>{let bv=null,bm=null;ms.forEach(m=>{const v=S[m][k];if(v==null)return;
+   const sc=mode==='min'?v:mode==='abs'?Math.abs(v):mode==='max'?-v:Math.abs(v-0.68);if(bv==null||sc<bv){bv=sc;bm=m}});best[k]=bm});
+  $('mtbl').innerHTML='<tr><th>Method</th>'+MCOLS.map(([,n])=>`<th>${n}</th>`).join('')+'</tr>'+ms.map(m=>`<tr><td style="${m==='lklg'?'color:#f4b084':''}">${MNAME[m]||m}</td>`+MCOLS.map(([k,,,d])=>{const v=S[m][k];
+   return `<td style="${best[k]===m?'color:#9be0a5':''}">${v==null?'-':v.toFixed(+d)}</td>`}).join('')+'</tr>').join('');
+  $('mnote').textContent='RMSE and bias are in normalised units (lower RMSE is better; bias near 0 is best). ACC is pattern correlation (1 is perfect). Coverage should be near 0.68. '+
+   'Precision, recall, F1 and accuracy score a yes/no question: is the pixel a bloom, meaning its normalised anomaly is above '+M.thr+' (average is 0, one standard deviation is 1)? Accuracy counts every pixel, so it is dominated by the non-bloom majority and F1 is the fairer score. A dash means the score is undefined.'};
+ draw()}
 async function init(){
- applyPerf();
+ applyPerf();loadMetrics();
  INFO=window.PRE_INFO||await get('/api/info');
  const ms=$('msel');ms.innerHTML=INFO.methods.map(m=>`<option value="${m.id}" ${m.id==='lklg'?'selected':''}>${m.name}</option>`).join('');
  ms.onchange=()=>{sel=ms.value;render()};

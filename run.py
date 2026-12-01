@@ -79,7 +79,10 @@ def stage_eval(cfg, data, dev, model):
     json.dump(out, open(os.path.join(cfg.run.out_dir, f"{cfg.run.name}_eval.json"), "w"), indent=2)
     sc = {float(k): v for k, v in out["scores"].items()}
     md = "## RMSE\n" + tables.scores_table(sc, "rmse") + "\n\n## Coverage (1 sigma)\n" + \
-         tables.scores_table(sc, "coverage") + "\n\n## Cost\n" + tables.cost_table(out["cost"])
+         tables.scores_table(sc, "coverage") + \
+         "\n\n## Bloom detection (pixel above threshold): F1\n" + tables.scores_table(sc, "f1") + \
+         "\n\n## Bloom detection: precision\n" + tables.scores_table(sc, "precision") + \
+         "\n\n## Bloom detection: recall\n" + tables.scores_table(sc, "recall") + "\n\n## Cost\n" + tables.cost_table(out["cost"])
     open(os.path.join(cfg.run.out_dir, f"{cfg.run.name}_eval.md"), "w").write(md)
     say(md)
 

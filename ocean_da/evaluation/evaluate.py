@@ -83,7 +83,8 @@ def evaluate(cfg, data, methods, gap_rates=None, mode=None):
             lv = None if LV[0] is None else torch.stack([LV[t] for t in ts], 1).flatten(0, 1)
             res[gap][name] = {"rmse": M.rmse(pa, tr, data.ocean), "rmse_bg": M.rmse(pb, tr, data.ocean),
                               "bias": M.bias(pa, tr, data.ocean), "acc": M.acc(pa, tr, data.ocean),
-                              "coverage": M.coverage(pa, lv, tr, data.ocean)}
+                              "coverage": M.coverage(pa, lv, tr, data.ocean),
+                              **M.detection(pa, tr, data.ocean, ec.bloom_thr)}
             if lv is not None and gap == gap_rates[len(gap_rates) // 2]:
                 calib[name] = calibration_report(pa, lv, tr, data.ocean)
     return {"scores": res, "calibration": calib}

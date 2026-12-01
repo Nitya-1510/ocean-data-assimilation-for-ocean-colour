@@ -1,6 +1,7 @@
 """
 metrics.py -- scores, all computed over ocean pixels only.
 
+detection precision / recall / f1 / accuracy of "bloom or not" (truth above a threshold), over ocean pixels
 rmse     root mean squared error (same units as the field; lower is better)
 bias     mean error (does the method systematically over- or under-estimate?)
 acc      anomaly correlation: how well the SPATIAL PATTERN is reproduced, independent of scale
@@ -35,3 +36,18 @@ def coverage(pred, logvar, truth, ocean, k=1.0):
     e = (_sel(pred, ocean) - _sel(truth, ocean)).abs()
     s = torch.exp(0.5 * _sel(logvar, ocean))
     return float((e <= k * s).float().mean())
+
+
+def detection(pred, truth, ocean, thr=1.0):
+    """Turn the map into a yes/no question: is this pixel a bloom (value above thr)? Score the yes/no answers.
+    precision = of the pixels called bloom, how many really were; recall = of the real blooms, how many were found;
+    f1 = their harmonic mean; accuracy = share of ALL pixels called correctly (dominated by the non-bloom class)."""
+    p, t = _sel(pred, ocean) > thr, _sel(truth, ocean) > thr
+    tp, fp = float((p & t).sum()), float((p & ~t).sum())
+    fn, tn = float((~p & t).sum()), float((~p & ~t).sum())
+    nan = float("nan")
+    prec = tp / (tp + fp) if tp + fp > 0 else nan
+    rec = tp / (tp + fn) if tp + fn > 0 else nan
+    f1 = 2 * prec * rec / (prec + rec) if prec == prec and rec == rec and prec + rec > 0 else nan
+    return {"precision": prec, "recall": rec, "f1": f1, "accuracy": (tp + tn) / max(tp + fp + fn + tn, 1.0),
+            "bloom_rate": (tp + fn) / max(tp + fp + fn + tn, 1.0)}

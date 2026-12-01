@@ -81,6 +81,7 @@ class TrainCfg:
 class EvalCfg:
     mode: str = "osse"                 # osse (truth known) | ose (score on withheld real satellite pixels)
     gap_rates: List[float] = field(default_factory=lambda: [0.1, 0.3, 0.5, 0.8])
+    bloom_thr: float = 1.0             # bloom-detection metrics: a pixel is a "bloom" if its normalised anomaly exceeds this
     seq_len: int = 20                  # cycles per test sequence
     spin_up: int = 5                   # first cycles ignored (cold start from climatology)
     n_seq: int = 24                    # number of test sequences

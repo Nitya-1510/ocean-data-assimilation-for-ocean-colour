@@ -53,6 +53,10 @@ def main(config="configs/lklg_medium.yaml", sets=None):
         print("measured numbers taken from", cfg.run.out_dir, ":", sorted(P) or "none found (using defaults)")
         return P
     PERF = perf_numbers(E.cfg)
+    from metrics_data import load_metrics
+    _m = load_metrics(E.cfg)
+    if _m:
+        PERF["metrics"] = _m
     from source_text import adapt
     SRC = E.cfg.data.source
     html = adapt(open(os.path.join(HERE, "index.html"), encoding="utf-8").read(), SRC)

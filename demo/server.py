@@ -16,6 +16,7 @@ from urllib.parse import parse_qs, urlparse
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from source_text import adapt  # noqa: E402
 from core import Engine  # noqa: E402
+from metrics_data import load_metrics  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ENGINE = None
@@ -38,6 +39,8 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(200, adapt(open(os.path.join(HERE, "index.html"), encoding="utf-8").read(), ENGINE.cfg.data.source).encode(), "text/html; charset=utf-8")
             elif u.path == "/how-it-works.html":
                 self._send(200, adapt(open(os.path.join(HERE, "how-it-works.html"), encoding="utf-8").read(), ENGINE.cfg.data.source).encode(), "text/html; charset=utf-8")
+            elif u.path == "/api/metrics":
+                self._send(200, json.dumps(load_metrics(ENGINE.cfg) or {}).encode(), "application/json")
             elif u.path == "/api/info":
                 self._send(200, json.dumps(ENGINE.info()).encode(), "application/json")
             elif u.path == "/api/run":

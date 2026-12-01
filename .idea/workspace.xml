@@ -4,17 +4,15 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="d1a2ad44-2b84-4912-a508-ee84120d9e96" name="Changes" comment="2nd commit">
+    <list default="true" id="d1a2ad44-2b84-4912-a508-ee84120d9e96" name="Changes" comment="real open source data is implemented and the website is updated">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/data/raw/bgc/.gitkeep" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/demo/core.py" beforeDir="false" afterPath="$PROJECT_DIR$/demo/core.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/config.py" beforeDir="false" afterPath="$PROJECT_DIR$/config.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/demo/export_static.py" beforeDir="false" afterPath="$PROJECT_DIR$/demo/export_static.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/demo/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/demo/index.html" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/demo/server.py" beforeDir="false" afterPath="$PROJECT_DIR$/demo/server.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ocean_da/training/train_assimilation.py" beforeDir="false" afterPath="$PROJECT_DIR$/ocean_da/training/train_assimilation.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ocean_da/evaluation/evaluate.py" beforeDir="false" afterPath="$PROJECT_DIR$/ocean_da/evaluation/evaluate.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ocean_da/evaluation/metrics.py" beforeDir="false" afterPath="$PROJECT_DIR$/ocean_da/evaluation/metrics.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/run.py" beforeDir="false" afterPath="$PROJECT_DIR$/run.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/scripts/build_dataset.py" beforeDir="false" afterPath="$PROJECT_DIR$/scripts/build_dataset.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/scripts/download_bgc.py" beforeDir="false" afterPath="$PROJECT_DIR$/scripts/download_bgc.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/scripts/download_phy.py" beforeDir="false" afterPath="$PROJECT_DIR$/scripts/download_phy.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -23,6 +21,13 @@
   </component>
   <component name="EmbeddingIndexingInfo">
     <option name="cachedIndexableFilesCount" value="83" />
+  </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="Python Script" />
+      </list>
+    </option>
   </component>
   <component name="Git.Settings">
     <option name="RECENT_BRANCH_BY_REPOSITORY">
@@ -47,6 +52,65 @@
   <component name="McpProjectServerCommands">
     <commands />
     <urls />
+  </component>
+  <component name="NextEditCompletionFeaturesState">
+    <decayedCancelled>
+      <entry key="MS100" value="1.0" />
+      <entry key="MS500" value="1.0000002882851782" />
+      <entry key="S2" value="1.0231715762931117" />
+      <entry key="S5" value="1.2218105667108345" />
+      <entry key="S10" value="1.4709676917908856" />
+      <entry key="S30" value="1.7780312456699057" />
+      <entry key="S60" value="1.8820607947697856" />
+      <entry key="M2" value="1.9391809169535899" />
+      <entry key="M5" value="1.9752135227236989" />
+      <entry key="M10" value="1.9881742150780135" />
+      <entry key="M15" value="2.0108681528182535" />
+      <entry key="M30" value="2.567132064530458" />
+      <entry key="H1" value="5.114351200711668" />
+      <entry key="H2" value="9.277655123102344" />
+      <entry key="H4" value="13.123231094501948" />
+      <entry key="D1" value="17.839699514534622" />
+      <entry key="W1" value="18.829179547237256" />
+    </decayedCancelled>
+    <decayedSelected>
+      <entry key="MS100" value="0.0" />
+      <entry key="MS500" value="0.0" />
+      <entry key="S2" value="0.0" />
+      <entry key="S5" value="0.0" />
+      <entry key="S10" value="0.0" />
+      <entry key="S30" value="0.0" />
+      <entry key="S60" value="0.0" />
+      <entry key="M2" value="0.0" />
+      <entry key="M5" value="0.0" />
+      <entry key="M10" value="0.0" />
+      <entry key="M15" value="0.0" />
+      <entry key="M30" value="0.0" />
+      <entry key="H1" value="0.0" />
+      <entry key="H2" value="0.0" />
+      <entry key="H4" value="0.0" />
+      <entry key="D1" value="0.0" />
+      <entry key="W1" value="0.0" />
+    </decayedSelected>
+    <decayedShown>
+      <entry key="MS100" value="0.8888426811665702" />
+      <entry key="MS500" value="0.9767088009414917" />
+      <entry key="S2" value="1.016962302945572" />
+      <entry key="S5" value="1.218168915723562" />
+      <entry key="S10" value="1.4684209397049" />
+      <entry key="S30" value="1.7768838993796772" />
+      <entry key="S60" value="1.8814365475965882" />
+      <entry key="M2" value="1.938854906848191" />
+      <entry key="M5" value="1.9750796144364917" />
+      <entry key="M10" value="1.9881066382079207" />
+      <entry key="M15" value="2.0108225092597785" />
+      <entry key="M30" value="2.5671023467959664" />
+      <entry key="H1" value="5.114320568553904" />
+      <entry key="H2" value="9.2776269111148" />
+      <entry key="H4" value="13.123211030904393" />
+      <entry key="D1" value="17.839694952560084" />
+      <entry key="W1" value="18.829178859017667" />
+    </decayedShown>
   </component>
   <component name="ProjectColorInfo">{
   &quot;associatedIndex&quot;: 5,
@@ -125,7 +189,15 @@
       <option name="project" value="LOCAL" />
       <updated>1796033752953</updated>
     </task>
-    <option name="localTasksCounter" value="4" />
+    <task id="LOCAL-00004" summary="real open source data is implemented and the website is updated">
+      <option name="closed" value="true" />
+      <created>1796111649361</created>
+      <option name="number" value="00004" />
+      <option name="presentableId" value="LOCAL-00004" />
+      <option name="project" value="LOCAL" />
+      <updated>1796111649361</updated>
+    </task>
+    <option name="localTasksCounter" value="5" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -134,6 +206,7 @@
   <component name="VcsManagerConfiguration">
     <MESSAGE value="the main commit" />
     <MESSAGE value="2nd commit" />
-    <option name="LAST_COMMIT_MESSAGE" value="2nd commit" />
+    <MESSAGE value="real open source data is implemented and the website is updated" />
+    <option name="LAST_COMMIT_MESSAGE" value="real open source data is implemented and the website is updated" />
   </component>
 </project>
