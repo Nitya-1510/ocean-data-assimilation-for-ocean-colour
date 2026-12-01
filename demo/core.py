@@ -30,8 +30,8 @@ NICE = {"lklg": "LKLG (ours)", "linear_kf": "Linear Kalman filter", "enoi": "EnO
 
 
 class Engine:
-    def __init__(self, config="configs/lklg_medium.yaml"):
-        self.cfg = load_config(config, [])
+    def __init__(self, config="configs/lklg_medium.yaml", sets=None):
+        self.cfg = load_config(config, list(sets or []))
         seed_all(self.cfg.run.seed)
         self.dev = get_device("cpu")                       # CPU is plenty for a 32x32 demo and avoids GPU surprises
         stage_data(self.cfg)                               # builds the synthetic dataset if it is missing

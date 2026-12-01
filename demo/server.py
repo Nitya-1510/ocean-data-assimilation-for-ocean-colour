@@ -14,6 +14,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from source_text import adapt  # noqa: E402
 from core import Engine  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -34,9 +35,9 @@ class Handler(BaseHTTPRequestHandler):
         q = {k: v[0] for k, v in parse_qs(u.query).items()}
         try:
             if u.path in ("/", "/index.html"):
-                self._send(200, open(os.path.join(HERE, "index.html"), "rb").read(), "text/html; charset=utf-8")
+                self._send(200, adapt(open(os.path.join(HERE, "index.html"), encoding="utf-8").read(), ENGINE.cfg.data.source).encode(), "text/html; charset=utf-8")
             elif u.path == "/how-it-works.html":
-                self._send(200, open(os.path.join(HERE, "how-it-works.html"), "rb").read(), "text/html; charset=utf-8")
+                self._send(200, adapt(open(os.path.join(HERE, "how-it-works.html"), encoding="utf-8").read(), ENGINE.cfg.data.source).encode(), "text/html; charset=utf-8")
             elif u.path == "/api/info":
                 self._send(200, json.dumps(ENGINE.info()).encode(), "application/json")
             elif u.path == "/api/run":
@@ -54,6 +55,6 @@ class Handler(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 8000))
     print("loading model and data ...")
-    ENGINE = Engine(os.environ.get("DEMO_CONFIG", "configs/lklg_medium.yaml"))
+    ENGINE = Engine(os.environ.get("DEMO_CONFIG", "configs/lklg_medium.yaml"), os.environ.get("DEMO_SET", "").split())
     print(f"ready: open http://localhost:{port}")
     ThreadingHTTPServer(("127.0.0.1", port), Handler).serve_forever()

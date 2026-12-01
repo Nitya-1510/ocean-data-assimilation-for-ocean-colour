@@ -11,8 +11,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from core import Engine  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-def main(config="configs/lklg_medium.yaml"):
-    E = Engine(config)
+def main(config="configs/lklg_medium.yaml", sets=None):
+    E = Engine(config, sets)
     info = E.info()
     keep = {m["id"] for m in info["methods"]}
     def _trim(r):
@@ -53,18 +53,20 @@ def main(config="configs/lklg_medium.yaml"):
         print("measured numbers taken from", cfg.run.out_dir, ":", sorted(P) or "none found (using defaults)")
         return P
     PERF = perf_numbers(E.cfg)
-    html = open(os.path.join(HERE, "index.html"), encoding="utf-8").read()
+    from source_text import adapt
+    SRC = E.cfg.data.source
+    html = adapt(open(os.path.join(HERE, "index.html"), encoding="utf-8").read(), SRC)
     inject = f"<script>window.PRE_INFO={json.dumps(info)};window.PRE={json.dumps({k / 100: v for k, v in pre.items()})};window.PERF={json.dumps(PERF)};</script>"
     i = html.index("<script>\n")
     html = html[:i] + inject + "\n" + html[i:]
     site = os.path.join(HERE, "site")
     os.makedirs(site, exist_ok=True)
     open(os.path.join(site, "index.html"), "w", encoding="utf-8").write(html)
-    shutil.copy(os.path.join(HERE, "how-it-works.html"), os.path.join(site, "how-it-works.html"))
+    open(os.path.join(site, "how-it-works.html"), "w", encoding="utf-8").write(adapt(open(os.path.join(HERE, "how-it-works.html"), encoding="utf-8").read(), SRC))
     print("wrote", site, "(open site/index.html; keep both files together)")
 
     # ---- one single file with both pages (hash router) ----
-    how = open(os.path.join(HERE, "how-it-works.html"), encoding="utf-8").read()
+    how = adapt(open(os.path.join(HERE, "how-it-works.html"), encoding="utf-8").read(), SRC)
     M = html
     M = M.replace('href="index.html">Dashboard', 'href="#/" id="nvD">Dashboard').replace('href="how-it-works.html">How it works', 'href="#/how" id="nvH">How it works')
     M = M.replace('<a class="btn o" href="how-it-works.html">', '<a class="btn o" href="#/how">')

@@ -92,13 +92,13 @@ def stage_scaling(cfg, dev):
     say(md)
 
 
-def stage_demo(cfg_path):
+def stage_demo(cfg_path, sets=None):
     """Bake the trained model's real outputs plus results/*_eval.json and *_scaling.csv into demo/site/."""
     import importlib.util
     spec = importlib.util.spec_from_file_location("export_static", os.path.join("demo", "export_static.py"))
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
-    mod.main(cfg_path or "configs/lklg_medium.yaml")
+    mod.main(cfg_path or "configs/lklg_medium.yaml", sets)
     say("open demo/site/LKLG_demo.html in your browser (single file, both pages)")
 
 
@@ -114,7 +114,7 @@ def main():
     say(f"device: {dev}")
     s = a.stage
     if s == "demo":
-        stage_demo(a.config)
+        stage_demo(a.config, a.set)
         return
     if s != "scaling":
         stage_data(cfg)   # no-op if the dataset already exists
@@ -130,7 +130,7 @@ def main():
     if s in ("scaling", "all"):
         stage_scaling(cfg, dev)
     if s == "all":
-        stage_demo(a.config)
+        stage_demo(a.config, a.set)
 
 
 if __name__ == "__main__":

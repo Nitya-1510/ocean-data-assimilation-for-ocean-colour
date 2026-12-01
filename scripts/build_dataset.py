@@ -51,12 +51,15 @@ if __name__ == "__main__":
 
     lat = np.linspace(5.0, 23.0, a.H)
     lon = np.linspace(80.0, 98.0, a.W)
-    days = np.intersect1d(np.intersect1d(phy.time.dt.floor("D").values, bgc.time.dt.floor("D").values),
-                          vi.time.dt.floor("D").values)
-    print("shared days:", len(days), days[0], "->", days[-1])
+    # keep every day that physics AND the chlorophyll model share; VIIRS is patchy, so a day without a VIIRS image
+    # is kept and treated as completely cloudy (no satellite pixels) instead of being thrown away
+    days = np.intersect1d(phy.time.dt.floor("D").values, bgc.time.dt.floor("D").values)
+    vdays = np.intersect1d(days, vi.time.dt.floor("D").values)
+    print("days used:", len(days), days[0], "->", days[-1], "| of these with a VIIRS image:", len(vdays))
 
     def grid(ds, var):
-        ds = ds.assign_coords(time=ds.time.dt.floor("D")).sel(time=days)
+        ds = ds.assign_coords(time=ds.time.dt.floor("D"))
+        ds = ds.sel(time=~ds.get_index("time").duplicated()).reindex(time=days)   # missing days -> NaN
         return ds[var].interp(lat=lat, lon=lon).values.astype("float32")        # [T,H,W]
 
     chl = grid(bgc, "chl")

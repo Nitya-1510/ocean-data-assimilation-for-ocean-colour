@@ -20,5 +20,5 @@ if __name__ == "__main__":
     a = ap.parse_args()
     cm.subset(dataset_id=DATASET, variables=["chl"], start_datetime=a.start, end_datetime=a.end,
               minimum_depth=0.0, maximum_depth=1.0, output_directory=a.out,
-              output_filename="bgc_bob.nc", **BOX)
+              output_filename="bgc_bob.nc", overwrite=True, **BOX)
     print("saved", a.out)

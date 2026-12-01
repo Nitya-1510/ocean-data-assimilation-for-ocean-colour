@@ -25,6 +25,9 @@ from ..data.observations import split_obs
 from ..utils import say
 
 
+_BEST = {}   # best validation RMSE seen so far in this process, shared by the assim and finetune phases
+
+
 def make_optimizer(model, lr, steps):
     opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=1e-4)
     sched = torch.optim.lr_scheduler.LambdaLR(
@@ -61,7 +64,8 @@ def train_assimilation(model, data, cfg, steps, lr, unroll, tag="assim"):
         return []
     opt, sched = make_optimizer(model, lr, steps)
     rng = np.random.default_rng(tc.seed + 1)
-    best, hist = float("inf"), []
+    bkey = (cfg.run.ckpt_dir, cfg.run.name)
+    best, hist = _BEST.get(bkey, float("inf")), []
     os.makedirs(cfg.run.ckpt_dir, exist_ok=True)
     model.train()
     for it in range(1, steps + 1):
@@ -97,5 +101,6 @@ def train_assimilation(model, data, cfg, steps, lr, unroll, tag="assim"):
             say(f"[{tag} {it:5d}/{steps}] val RMSE {v:.4f}" + ("  (best)" if v < best else ""))
             if v < best and math.isfinite(v):
                 best = v
+                _BEST[bkey] = v
                 torch.save(model.state_dict(), os.path.join(cfg.run.ckpt_dir, f"{cfg.run.name}_best.pt"))
     return hist
