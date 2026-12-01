@@ -4,15 +4,8 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="d1a2ad44-2b84-4912-a508-ee84120d9e96" name="Changes" comment="real open source data is implemented and the website is updated">
+    <list default="true" id="d1a2ad44-2b84-4912-a508-ee84120d9e96" name="Changes" comment="dataset details added">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/config.py" beforeDir="false" afterPath="$PROJECT_DIR$/config.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/demo/export_static.py" beforeDir="false" afterPath="$PROJECT_DIR$/demo/export_static.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/demo/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/demo/index.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/demo/server.py" beforeDir="false" afterPath="$PROJECT_DIR$/demo/server.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ocean_da/evaluation/evaluate.py" beforeDir="false" afterPath="$PROJECT_DIR$/ocean_da/evaluation/evaluate.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ocean_da/evaluation/metrics.py" beforeDir="false" afterPath="$PROJECT_DIR$/ocean_da/evaluation/metrics.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/run.py" beforeDir="false" afterPath="$PROJECT_DIR$/run.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -55,23 +48,23 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.0" />
-      <entry key="MS500" value="1.0000002882851782" />
-      <entry key="S2" value="1.0231715762931117" />
-      <entry key="S5" value="1.2218105667108345" />
-      <entry key="S10" value="1.4709676917908856" />
-      <entry key="S30" value="1.7780312456699057" />
-      <entry key="S60" value="1.8820607947697856" />
-      <entry key="M2" value="1.9391809169535899" />
-      <entry key="M5" value="1.9752135227236989" />
-      <entry key="M10" value="1.9881742150780135" />
-      <entry key="M15" value="2.0108681528182535" />
-      <entry key="M30" value="2.567132064530458" />
-      <entry key="H1" value="5.114351200711668" />
-      <entry key="H2" value="9.277655123102344" />
-      <entry key="H4" value="13.123231094501948" />
-      <entry key="D1" value="17.839699514534622" />
-      <entry key="W1" value="18.829179547237256" />
+      <entry key="MS100" value="1.0027857730710323" />
+      <entry key="MS500" value="1.4211799562749339" />
+      <entry key="S2" value="2.990228311130915" />
+      <entry key="S5" value="4.773130012092783" />
+      <entry key="S10" value="6.251981783613995" />
+      <entry key="S30" value="8.790813743112434" />
+      <entry key="S60" value="13.816962226637456" />
+      <entry key="M2" value="22.125853312689124" />
+      <entry key="M5" value="32.260594074796785" />
+      <entry key="M10" value="37.12112782435727" />
+      <entry key="M15" value="38.97280792832101" />
+      <entry key="M30" value="41.432691124205824" />
+      <entry key="H1" value="44.90981984158481" />
+      <entry key="H2" value="49.57095004016809" />
+      <entry key="H4" value="53.722135850825424" />
+      <entry key="D1" value="58.76310751304882" />
+      <entry key="W1" value="59.8179458298791" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
@@ -93,23 +86,23 @@
       <entry key="W1" value="0.0" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.8888426811665702" />
-      <entry key="MS500" value="0.9767088009414917" />
-      <entry key="S2" value="1.016962302945572" />
-      <entry key="S5" value="1.218168915723562" />
-      <entry key="S10" value="1.4684209397049" />
-      <entry key="S30" value="1.7768838993796772" />
-      <entry key="S60" value="1.8814365475965882" />
-      <entry key="M2" value="1.938854906848191" />
-      <entry key="M5" value="1.9750796144364917" />
-      <entry key="M10" value="1.9881066382079207" />
-      <entry key="M15" value="2.0108225092597785" />
-      <entry key="M30" value="2.5671023467959664" />
-      <entry key="H1" value="5.114320568553904" />
-      <entry key="H2" value="9.2776269111148" />
-      <entry key="H4" value="13.123211030904393" />
-      <entry key="D1" value="17.839694952560084" />
-      <entry key="W1" value="18.829178859017667" />
+      <entry key="MS100" value="0.9285050084473446" />
+      <entry key="MS500" value="1.3818722065598827" />
+      <entry key="S2" value="2.967874930952124" />
+      <entry key="S5" value="4.76061320682944" />
+      <entry key="S10" value="6.244380422328697" />
+      <entry key="S30" value="8.787057604472524" />
+      <entry key="S60" value="13.812792737444449" />
+      <entry key="M2" value="22.121568974882457" />
+      <entry key="M5" value="32.25773624784357" />
+      <entry key="M10" value="37.11941700141227" />
+      <entry key="M15" value="38.97159537224633" />
+      <entry key="M30" value="41.432040294443226" />
+      <entry key="H1" value="44.90946917142295" />
+      <entry key="H2" value="49.570759310517744" />
+      <entry key="H4" value="53.72203381255898" />
+      <entry key="D1" value="58.7630891708879" />
+      <entry key="W1" value="59.817943169815244" />
     </decayedShown>
   </component>
   <component name="ProjectColorInfo">{
@@ -148,6 +141,9 @@
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
       <recent name="C:\Users\NITYA1310\PycharmProjects\main-oda" />
+    </key>
+    <key name="MoveFile.RECENT_KEYS">
+      <recent name="C:\Users\NITYA1310\PycharmProjects\main-oda\dataset details" />
     </key>
   </component>
   <component name="SharedIndexes">
@@ -197,7 +193,23 @@
       <option name="project" value="LOCAL" />
       <updated>1796111649361</updated>
     </task>
-    <option name="localTasksCounter" value="5" />
+    <task id="LOCAL-00005" summary="adding metrics in the webpage dashboard and then adding a file to view the sample of the dataset">
+      <option name="closed" value="true" />
+      <created>1796120485209</created>
+      <option name="number" value="00005" />
+      <option name="presentableId" value="LOCAL-00005" />
+      <option name="project" value="LOCAL" />
+      <updated>1796120485209</updated>
+    </task>
+    <task id="LOCAL-00006" summary="dataset details added">
+      <option name="closed" value="true" />
+      <created>1796120608047</created>
+      <option name="number" value="00006" />
+      <option name="presentableId" value="LOCAL-00006" />
+      <option name="project" value="LOCAL" />
+      <updated>1796120608047</updated>
+    </task>
+    <option name="localTasksCounter" value="7" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -207,6 +219,8 @@
     <MESSAGE value="the main commit" />
     <MESSAGE value="2nd commit" />
     <MESSAGE value="real open source data is implemented and the website is updated" />
-    <option name="LAST_COMMIT_MESSAGE" value="real open source data is implemented and the website is updated" />
+    <MESSAGE value="adding metrics in the webpage dashboard and then adding a file to view the sample of the dataset" />
+    <MESSAGE value="dataset details added" />
+    <option name="LAST_COMMIT_MESSAGE" value="dataset details added" />
   </component>
 </project>
