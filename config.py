@@ -44,6 +44,11 @@ class ModelCfg:
     heads: int = 4                     # attention heads
     stable_eps: float = 0.01           # extra damping in K; guarantees every latent mode decays at least this fast
     use_gain: bool = True              # ablation switch: False = forecast only (no assimilation at all)
+    gain_type: str = "attention"       # learned-gain ablation: attention (full LKLG) | none | identity | dense | kalman
+    use_memory: bool = True            # learned-gain ablation: False = no memory tokens (pool the observation tokens only)
+    dynamics: str = "koopman"          # Koopman ablation: koopman (stable, exact) | unstable (unconstrained K) | mlp | gru
+    use_forcing: bool = True           # Koopman ablation: False = no driver forcing term (Gamma u) in the latent dynamics
+    dyn_hidden: int = 128              # hidden width of the 'mlp' latent update
     use_bloom: bool = True             # ablation switch: nonlinear bloom head
     use_refiner: bool = True           # ablation switch: full-field refiner (escapes the latent floor)
     c_ref: int = 24                    # refiner channels

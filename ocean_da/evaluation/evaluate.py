@@ -84,6 +84,7 @@ def evaluate(cfg, data, methods, gap_rates=None, mode=None):
             res[gap][name] = {"rmse": M.rmse(pa, tr, data.ocean), "rmse_bg": M.rmse(pb, tr, data.ocean),
                               "bias": M.bias(pa, tr, data.ocean), "acc": M.acc(pa, tr, data.ocean),
                               "coverage": M.coverage(pa, lv, tr, data.ocean),
+                              "coverage2": M.coverage(pa, lv, tr, data.ocean, k=2.0),
                               **M.detection(pa, tr, data.ocean, ec.bloom_thr)}
             if lv is not None and gap == gap_rates[len(gap_rates) // 2]:
                 calib[name] = calibration_report(pa, lv, tr, data.ocean)

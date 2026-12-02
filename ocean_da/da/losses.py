@@ -44,7 +44,7 @@ def assimilation_loss(analyses, backgrounds, logvars, x_true, ocean, lam_forecas
 
 
 def koopman_reg(model, lam):
-    if lam <= 0 or not hasattr(model, "koopman"):
+    if lam <= 0 or not hasattr(model, "koopman") or not hasattr(model.koopman, "K"):
         return 0.0
     return lam * (model.koopman.K() ** 2).mean()
 

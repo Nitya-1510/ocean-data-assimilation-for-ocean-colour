@@ -21,8 +21,8 @@ import torch.nn as nn
 
 from .decoder import LatentDecoder
 from .encoder import DriverEncoder, StateEncoder
-from .gain import GainNetwork
-from .koopman import KoopmanDynamics
+from .gain import build_gain
+from .koopman import build_dynamics
 from .refiner import Refiner
 
 
@@ -50,21 +50,24 @@ class LKLG(nn.Module):
         self.cfg = cfg
         self.register_buffer("ocean", ocean.clone().float())          # land mask travels with the model
         self.encoder = StateEncoder(C, m.c1, m.c2, H, W, m.r)
-        self.driver_enc = DriverEncoder(C, m.c1, m.c2, H, W, m.r_u)
-        self.koopman = KoopmanDynamics(m.r, m.r_u, m.stable_eps)
+        self.driver_enc = DriverEncoder(C, m.c1, m.c2, H, W, m.r_u) if m.use_forcing else None
+        self.koopman = build_dynamics(m)               # stable Koopman by default; other choices are ablations
         self.decoder = LatentDecoder(C, m.c1, m.c2, H, W, m.r, use_bloom=m.use_bloom)
-        self.gain = GainNetwork(m.r, m.d_tok, m.mem_tokens, m.rank_gain, m.n_freq, m.heads,
-                                m.use_quantum, m.n_qubits, m.q_layers) if m.use_gain else None
-        self.refiner = Refiner(m.c_ref) if (m.use_refiner and m.use_gain) else None
+        self.gain = build_gain(cfg, H, W)          # None for the 'no gain' ablation (see models/gain.py)
+        self.refiner = Refiner(m.c_ref) if (m.use_refiner and self.gain is not None) else None
 
     # ---- method interface ---------------------------------------------------------------------
     def init_state(self, x0, u0) -> State:
         """Start a sequence from a first-guess field x0 (zeros = climatology on a cold start)."""
         return State(z=self.encoder(x0, u0), x_prev=x0)
 
+    def latent_forcing(self, u_t):
+        """Driver forcing vector [B,r_u], or None when the forcing term is ablated away."""
+        return None if self.driver_enc is None else self.driver_enc(u_t)
+
     def forecast_step(self, state: State, u_t):
         """Background only: returns (z_b, x_b, logvar_b)."""
-        z_b = self.koopman.propagate(state.z, self.driver_enc(u_t))   # one matrix exponential
+        z_b = self.koopman.propagate(state.z, self.latent_forcing(u_t))   # one matrix exponential
         x_b, lv_b = self.decoder(z_b, state.x_prev, u_t, self.ocean)
         return z_b, x_b, lv_b
 
