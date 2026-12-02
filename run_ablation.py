@@ -1,7 +1,7 @@
 """Run the LKLG latent-dimension capacity ablation."""
 import argparse
-import os
 import subprocess
+import sys
 
 
 DEFAULT_R = [16, 32, 64, 128]
@@ -25,7 +25,7 @@ def main():
         for seed in args.seeds:
             name = f"{args.name_prefix}_r{r}_s{seed}"
             cmd = [
-                os.path.join(".venv", "Scripts", "python.exe"), "run.py",
+                sys.executable, "run.py",
                 "--config", args.config, "--stage", "all",
                 "--set", f"model.r={r}",
                 f"model.encoder=cnn",
