@@ -49,8 +49,8 @@ class LKLG(nn.Module):
         m = cfg.model
         self.cfg = cfg
         self.register_buffer("ocean", ocean.clone().float())          # land mask travels with the model
-        self.encoder = StateEncoder(C, m.c1, m.c2, H, W, m.r)
-        self.driver_enc = DriverEncoder(C, m.c1, m.c2, H, W, m.r_u)
+        self.encoder = StateEncoder(C, m.c1, m.c2, H, W, m.r, kind=m.encoder)
+        self.driver_enc = DriverEncoder(C, m.c1, m.c2, H, W, m.r_u, kind=m.encoder)
         self.koopman = KoopmanDynamics(m.r, m.r_u, m.stable_eps)
         self.decoder = LatentDecoder(C, m.c1, m.c2, H, W, m.r, use_bloom=m.use_bloom)
         self.gain = GainNetwork(m.r, m.d_tok, m.mem_tokens, m.rank_gain, m.n_freq, m.heads,

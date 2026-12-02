@@ -4,6 +4,7 @@ numpy
 pyyaml
 psutil
 pytest
+matplotlib
 # Real-data scripts only
 xarray
 netCDF4

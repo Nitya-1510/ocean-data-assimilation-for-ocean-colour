@@ -50,6 +50,7 @@ class ModelCfg:
     use_quantum: bool = False          # optional simulated quantum layer inside the gain network
     n_qubits: int = 6
     q_layers: int = 2
+    encoder: str = "cnn"
 
 
 @dataclass
