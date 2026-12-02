@@ -101,6 +101,8 @@ def stage_demo(cfg_path, sets=None):
     spec = importlib.util.spec_from_file_location("export_static", os.path.join("demo", "export_static.py"))
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
+    if not cfg_path:
+        print("NOTE: no --config given, using configs/lklg_medium.yaml (synthetic). For real data pass --config configs/real.yaml")
     mod.main(cfg_path or "configs/lklg_medium.yaml", sets)
     say("open demo/site/LKLG_demo.html in your browser (single file, both pages)")
 

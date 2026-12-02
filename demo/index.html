@@ -112,6 +112,20 @@ nav a.l.on{color:var(--text);border-bottom:1px solid var(--copper)}nav .wrap{gap
 .flow{display:flex;flex-wrap:wrap;gap:12px;align-items:stretch}.flow span{border:1px solid var(--line2);background:var(--surf);padding:12px 16px;font-family:var(--pix);font-size:14px;color:var(--text)}.flow span small{display:block;font-family:var(--body);font-size:19px;color:var(--text3);margin-top:2px}.flow em{color:var(--copper2);font-style:normal;font-family:var(--pix);align-self:center}
 .back{font-family:var(--pix);font-size:14px;color:var(--copper2);text-decoration:none}.back:hover{color:var(--peach)}
 .pagehead{padding:96px 40px 0}.pagehead h1{font-size:80px;margin:20px 0 24px}.pagehead p{font-size:28px;line-height:1.1;max-width:760px}
+
+/* --- interactive map, export, polish --- */
+#mgaps .btn{font-family:ui-monospace,'SF Mono',Consolas,'Courier New',monospace;font-weight:600;font-size:15px;letter-spacing:0;padding:10px 18px}
+
+#tip{position:fixed;z-index:50;display:none;pointer-events:none;background:#0e0b09;border:1px solid var(--copper);padding:10px 12px;font-family:var(--pix);font-size:13px;line-height:1.5;color:var(--text);min-width:190px;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+#tip b{color:var(--copper2);font-weight:500}#tip span{float:right;margin-left:14px}
+.map{cursor:crosshair}
+#pixpanel{margin-top:24px}#pixpanel .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.xbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:24px}.xbar .cap{margin-right:6px}
+.sub,.kpi,.mapc{animation:fadeUp .55s ease both}.mapc:nth-child(2){animation-delay:.05s}.mapc:nth-child(3){animation-delay:.1s}.mapc:nth-child(4){animation-delay:.15s}.mapc:nth-child(5){animation-delay:.2s}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.mapc canvas{transition:filter .15s}.mapc canvas:hover{filter:brightness(1.08)}
+@media(max-width:640px){.maps{grid-template-columns:1fr 1fr!important}.kpis{grid-template-columns:1fr 1fr!important}#mtbl{font-size:13px}.btn.sm{padding:8px 12px}.timeline{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){.sub,.kpi,.mapc{animation:none}}
 </style></head><body>
 
 <nav><div class="wrap"><span class="made">Made with <i>&#9829;</i> for the Bay of Bengal</span><span class="sp"></span><a class="l on" href="index.html">Dashboard</a><a class="l" href="how-it-works.html">How it works</a></div></nav>
@@ -137,6 +151,9 @@ nav a.l.on{color:var(--text);border-bottom:1px solid var(--copper)}nav .wrap{gap
    <div class="mapc"><h3>4 ERROR</h3><p>Absolute difference from the truth.</p><canvas id="c_err" class="map" width="32" height="32"></canvas><div class="legend" id="leg4"></div><div class="legtxt"><span>0</span><span>0.5+</span></div></div>
    <div class="mapc"><h3>5 UNCERTAINTY</h3><p>The model's own estimate. Brighter is less sure.</p><canvas id="c_unc" class="map" width="32" height="32"></canvas><div class="legend" id="leg5"></div><div class="legtxt"><span>more sure</span><span>less sure</span></div></div>
   </div>
+  <div class="sub" id="pixpanel"><div class="hd"><div><h3>PIXEL TIME SERIES</h3><p class="s" id="pixhint">Click any pixel on any map to follow it through time. Hover to read its values.</p></div><button class="btn o sm" id="pixclear" style="display:none">Clear pixel</button></div>
+   <canvas id="pixchart" width="1000" height="230" style="width:100%;height:auto;display:block"></canvas></div>
+  <div class="xbar"><span class="cap">EXPORT</span><button class="btn o sm" id="xmaps">Maps PNG</button><button class="btn o sm" id="xchart">Error chart PNG</button><button class="btn o sm" id="xrun">Run CSV</button><button class="btn o sm" id="xmet">Metrics CSV</button><button class="btn o sm" id="xpix">Pixel CSV</button></div>
   <div class="dgrid">
    <div class="sub"><h3>ERROR OVER THE RUN</h3><p class="s">RMSE per day, lower is better. Every method starts cold from zero, so the first days are warm-up (shaded).</p><canvas id="chart" width="1000" height="270"></canvas></div>
    <div class="sub"><h3>AVERAGE ERROR AFTER WARM-UP</h3><p class="s">Show in panel 3: <select id="msel"></select></p><table id="tbl"></table></div>
@@ -156,6 +173,7 @@ nav a.l.on{color:var(--text);border-bottom:1px solid var(--copper)}nav .wrap{gap
  </div>
 </div></section>
 
+<div id="tip"></div>
 <footer><div class="wrap"><div class="fb cap" style="margin-top:0;border-top:1px solid var(--line);padding-top:24px"><span>Made with <span style="color:var(--copper2)">&#9829;</span> · research prototype · maps and numbers come from synthetic data and a single seed</span><span>Layout follows the Overmind design system</span></div></div></footer>
 <script>
 
@@ -196,7 +214,7 @@ function render(){
  ['m1','m2','m3'].forEach((id,k)=>$(id)&&draw(id,T[d],[(i,j)=>cm(n(T[d][i][j]),STOPS),SAT,(i,j)=>cm(n(RES.methods.lklg.analysis[d][i][j]),STOPS)][k]));
  $('mname').textContent=INFO.methods.find(m=>m.id===sel).name.toUpperCase();
  const mk=RES.mask.flat(2),oc=INFO.ocean.flat().reduce((a,b)=>a+b,0);$('kcloud').innerHTML=Math.round(mk.reduce((a,b)=>a+b,0)/RES.mask.length/oc*100)+'%<small>of ocean pixels per day</small>';
- chart()}
+ markPix();pixChart();chart()}
 function chart(){
  const c=$('chart'),x=c.getContext('2d'),W=c.width,H=c.height,L=50,B=28,Tp=10,R=12;x.clearRect(0,0,W,H);
  const ids=Object.keys(RES.methods),n=INFO.days,mx=Math.min(0.6,Math.max(...ids.flatMap(k=>RES.methods[k].rmse))*1.05);
@@ -209,7 +227,8 @@ function chart(){
  const d=+$('day').value;x.strokeStyle='#fff';x.setLineDash([3,4]);x.lineWidth=1;x.beginPath();x.moveTo(X(d),Tp);x.lineTo(X(d),H-B);x.stroke();x.setLineDash([]);
  const avg=k=>{const r=RES.methods[k].rmse.slice(INFO.spin_up);return r.reduce((a,b)=>a+b,0)/r.length};
  const rows=ids.map(k=>[k,avg(k)]).sort((a,b)=>a[1]-b[1]),worst=Math.max(...rows.map(r=>r[1]));
- $('tbl').innerHTML='<tr><th>Method</th><th>RMSE</th><th></th></tr>'+rows.map(([k,v],i)=>`<tr class="${i?'':'best'}"><td style="color:${COL[k]}">${INFO.methods.find(m=>m.id===k).name}${i?'':' <span style="font-family:var(--pix);font-size:11px;color:#9be0a5;letter-spacing:.08em">LOWEST</span>'}</td><td>${v.toFixed(3)}</td><td style="width:28%"><div class="bar2" style="width:${v/worst*100}%;background:${COL[k]}"></div></td></tr>`).join('')}
+ const MS=window.MET&&window.MET.scores,gk=MS?Object.keys(MS).sort((p,q)=>Math.abs(p-$('gap').value/100)-Math.abs(q-$('gap').value/100))[0]:null,mv=(k,f)=>{const v=MS&&MS[gk]&&MS[gk][k]&&MS[gk][k][f];return v==null?'-':v.toFixed(3)};
+ $('tbl').innerHTML='<tr><th>Method</th><th>RMSE</th>'+(MS?'<th>ACC</th><th>F1</th>':'')+'<th></th></tr>'+rows.map(([k,v],i)=>`<tr class="${i?'':'best'}"><td style="color:${COL[k]}">${INFO.methods.find(m=>m.id===k).name}${i?'':' <span style="font-family:var(--pix);font-size:11px;color:#9be0a5;letter-spacing:.08em">LOWEST</span>'}</td><td>${v.toFixed(3)}</td>${MS?`<td>${mv(k,'acc')}</td><td>${mv(k,'f1')}</td>`:''}<td style="width:22%"><div class="bar2" style="width:${v/worst*100}%;background:${COL[k]}"></div></td></tr>`).join('')}
 async function get(url){const r=await fetch(url);const j=await r.json();if(j.error)throw new Error(j.error);return j}
 async function fetchRun(si,gap,sd){
  if(window.PRE){const ks=Object.keys(window.PRE).map(Number);const k=ks.reduce((a,b)=>Math.abs(b-gap)<Math.abs(a-gap)?b:a);return window.PRE[k]}
@@ -229,8 +248,8 @@ const MCOLS=[['rmse','RMSE','min','3'],['bias','Bias','abs','3'],['acc','ACC','m
 async function loadMetrics(){
  let M=(window.PERF&&window.PERF.metrics)||null;
  if(!M){try{M=await get('/api/metrics')}catch(e){M=null}}
- if(!M||!M.scores){$('metrics').style.display='none';return}
- const gaps=Object.keys(M.scores).sort((a,b)=>a-b);let cur=gaps.includes('0.5')?'0.5':gaps[0];
+ window.MET=M;if(RES)render();if(!M||!M.scores){$('mtbl').innerHTML='';$('mgaps').innerHTML='';$('mnote').textContent='No evaluation results were found for this run. Run: python run.py --config <your config> --stage eval, then --stage demo with the same config.';return}
+ const gaps=Object.keys(M.scores).sort((a,b)=>a-b).filter((g,i,arr)=>i===0||Math.round(g*100)!==Math.round(arr[i-1]*100));let cur=gaps.includes('0.5')?'0.5':gaps[0];
  const draw=()=>{
   $('mgaps').innerHTML=gaps.map(g=>`<button class="btn ${g===cur?'':'o'} sm" data-g="${g}">${Math.round(g*100)}% cloud</button>`).join('');
   $('mgaps').querySelectorAll('button').forEach(b=>b.onclick=()=>{cur=b.dataset.g;draw()});
@@ -242,8 +261,53 @@ async function loadMetrics(){
   $('mnote').textContent='RMSE and bias are in normalised units (lower RMSE is better; bias near 0 is best). ACC is pattern correlation (1 is perfect). Coverage should be near 0.68. '+
    'Precision, recall, F1 and accuracy score a yes/no question: is the pixel a bloom, meaning its normalised anomaly is above '+M.thr+' (average is 0, one standard deviation is 1)? Accuracy counts every pixel, so it is dominated by the non-bloom majority and F1 is the fairer score. A dash means the score is undefined.'};
  draw()}
+
+/* ---------- interactive pixel + export ---------- */
+let PIX=null;const MAPIDS=['c_truth','c_sat','c_rec','c_err','c_unc'];
+const f3=v=>v==null||!isFinite(v)?'-':(+v).toFixed(3);
+function pixAt(c,e){const r=c.getBoundingClientRect(),j=Math.floor((e.clientX-r.left)/r.width*c.width),i=Math.floor((e.clientY-r.top)/r.height*c.height);return(i>=0&&j>=0&&i<c.height&&j<c.width)?[i,j]:null}
+function pixInfo(i,j){const d=+$('day').value,M=RES.methods[sel],tr=RES.truth[d][i][j],an=M.analysis[d][i][j],sd=RES.methods.lklg.std;
+ return `<b>Pixel row ${i}, col ${j} · day ${d+1}</b><br>Truth<span>${f3(tr)}</span><br>Satellite<span>${RES.mask[d][i][j]?f3(RES.sat[d][i][j]):'cloud'}</span><br>${INFO.methods.find(m=>m.id===sel).name}<span>${f3(an)}</span><br>Error<span>${f3(Math.abs(an-tr))}</span>`+(sd?`<br>Uncertainty<span>${f3(sd[d][i][j])}</span>`:'')}
+function wireMaps(){MAPIDS.forEach(id=>{const c=$(id);if(!c)return;
+ c.onmousemove=e=>{if(!RES)return;const p=pixAt(c,e),t=$('tip');if(!p||!INFO.ocean[p[0]][p[1]]){t.style.display='none';return}
+  t.innerHTML=pixInfo(p[0],p[1]);t.style.display='block';t.style.left=Math.min(e.clientX+14,innerWidth-240)+'px';t.style.top=Math.min(e.clientY+14,innerHeight-150)+'px'};
+ c.onmouseleave=()=>$('tip').style.display='none';
+ c.onclick=e=>{const p=pixAt(c,e);if(p&&RES&&INFO.ocean[p[0]][p[1]]){PIX=p;render()}}});
+ $('pixclear').onclick=()=>{PIX=null;render()}}
+function markPix(){if(!PIX)return;MAPIDS.forEach(id=>{const c=$(id);if(!c)return;const g=c.getContext('2d');g.strokeStyle='#fff';g.lineWidth=.35;g.strokeRect(PIX[1]+.15,PIX[0]+.15,.7,.7)})}
+function pixSeries(){if(!PIX||!RES)return null;const[i,j]=PIX,n=INFO.days,M=RES.methods[sel];
+ return{truth:RES.truth.map(m=>m[i][j]),model:M.analysis.map(m=>m[i][j]),sat:RES.mask.map((m,t)=>m[i][j]?RES.sat[t][i][j]:null)}}
+function pixChart(){const c=$('pixchart'),x=c.getContext('2d'),W=c.width,H=c.height;x.clearRect(0,0,W,H);
+ $('pixclear').style.display=PIX?'':'none';
+ const S=pixSeries();if(!S){$('pixhint').textContent='Click any pixel on any map to follow it through time. Hover to read its values.';
+  x.fillStyle='#9f9b92';x.font='20px VT323,monospace';x.fillText('No pixel selected',L0,H/2);return}
+ $('pixhint').textContent=`Pixel row ${PIX[0]}, col ${PIX[1]}: truth (white), ${INFO.methods.find(m=>m.id===sel).name} (orange), satellite sightings (dots).`;
+ const all=[...S.truth,...S.model,...S.sat.filter(v=>v!=null)],lo=Math.min(...all),hi=Math.max(...all),pad=(hi-lo)*.08||.1,L=50,R=12,Tp=10,B=28,n=S.truth.length;
+ const X=t=>L+t/(n-1)*(W-L-R),Y=v=>Tp+(1-(v-lo+pad)/(hi-lo+2*pad))*(H-Tp-B);
+ x.strokeStyle='rgba(255,255,255,.1)';x.fillStyle='#9f9b92';x.font='16px VT323,monospace';
+ for(let k=0;k<=4;k++){const v=lo-pad+(hi-lo+2*pad)*k/4,y=Y(v);x.beginPath();x.moveTo(L,y);x.lineTo(W-R,y);x.stroke();x.fillText(v.toFixed(2),6,y+4)}
+ for(let t=0;t<n;t+=5)x.fillText('day '+(t+1),X(t)-14,H-8);
+ const line=(a,col,w)=>{x.strokeStyle=col;x.lineWidth=w;x.beginPath();a.forEach((v,t)=>t?x.lineTo(X(t),Y(v)):x.moveTo(X(t),Y(v)));x.stroke()};
+ line(S.truth,'#f2efe9',2);line(S.model,'#ed670f',3);
+ x.fillStyle='#9be0a5';S.sat.forEach((v,t)=>{if(v!=null){x.beginPath();x.arc(X(t),Y(v),3.5,0,7);x.fill()}});
+ const d=+$('day').value;x.strokeStyle='#fff';x.setLineDash([3,4]);x.lineWidth=1;x.beginPath();x.moveTo(X(d),Tp);x.lineTo(X(d),H-B);x.stroke();x.setLineDash([])}
+const L0=20;
+function dlURL(name,url){const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove()}
+function dlText(name,txt){dlURL(name,URL.createObjectURL(new Blob([txt],{type:'text/csv'})))}
+function dlPNG(name,cv){const t=document.createElement('canvas');t.width=cv.width;t.height=cv.height;const g=t.getContext('2d');g.fillStyle='#161310';g.fillRect(0,0,t.width,t.height);g.drawImage(cv,0,0);dlURL(name,t.toDataURL('image/png'))}
+function wireExport(){
+ $('xchart').onclick=()=>RES&&dlPNG('error_over_run.png',$('chart'));
+ $('xmaps').onclick=()=>{if(!RES)return;const S=256,G=10,T=34,names=['1 Truth','2 Satellite','3 '+INFO.methods.find(m=>m.id===sel).name,'4 Error','5 Uncertainty'],t=document.createElement('canvas');
+  t.width=5*S+6*G;t.height=S+T+2*G;const g=t.getContext('2d');g.fillStyle='#161310';g.fillRect(0,0,t.width,t.height);g.imageSmoothingEnabled=false;g.font='20px monospace';g.fillStyle='#f2efe9';
+  MAPIDS.forEach((id,k)=>{g.drawImage($(id),G+k*(S+G),T+G,S,S);g.fillText(names[k],G+k*(S+G),T-6)});g.fillText('Day '+(+$('day').value+1),t.width-90,T-6);dlURL('maps_day'+(+$('day').value+1)+'.png',t.toDataURL('image/png'))};
+ $('xrun').onclick=()=>{if(!RES)return;const ids=Object.keys(RES.methods);let o='day,'+ids.join(',')+'\n';for(let t=0;t<INFO.days;t++)o+=(t+1)+','+ids.map(k=>RES.methods[k].rmse[t]).join(',')+'\n';dlText('rmse_per_day.csv',o)};
+ $('xmet').onclick=()=>{const M=window.MET;if(!M||!M.scores){alert('No evaluation metrics loaded. Run --stage eval then --stage demo.');return}
+  const cols=MCOLS.map(c=>c[0]);let o='cloud_fraction,method,'+cols.join(',')+'\n';
+  Object.keys(M.scores).sort((a,b)=>a-b).forEach(g=>Object.keys(M.scores[g]).forEach(m=>{o+=g+','+m+','+cols.map(k=>M.scores[g][m][k]==null?'':M.scores[g][m][k]).join(',')+'\n'}));dlText('metrics.csv',o)};
+ $('xpix').onclick=()=>{const S=pixSeries();if(!S){alert('Click a pixel on a map first.');return}
+  let o='day,truth,model,satellite\n';S.truth.forEach((v,t)=>{o+=(t+1)+','+v+','+S.model[t]+','+(S.sat[t]==null?'':S.sat[t])+'\n'});dlText(`pixel_${PIX[0]}_${PIX[1]}.csv`,o)}}
 async function init(){
- applyPerf();loadMetrics();
+ applyPerf();loadMetrics();wireMaps();wireExport();
  INFO=window.PRE_INFO||await get('/api/info');
  const ms=$('msel');ms.innerHTML=INFO.methods.map(m=>`<option value="${m.id}" ${m.id==='lklg'?'selected':''}>${m.name}</option>`).join('');
  ms.onchange=()=>{sel=ms.value;render()};
