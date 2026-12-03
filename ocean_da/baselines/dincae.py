@@ -54,16 +54,17 @@ def _window(vals, msk, ocean, t, half, extra=None):
     ids = [min(max(t + k, 0), T - 1) for k in range(-half, half + 1)]
     m = msk[ids]
     if extra is not None:
-        m = m * extra[None]
+        m = m * (extra if extra.dim() == 3 else extra[None])
     v = vals[ids] * m
     return torch.cat([v, m, ocean[None]], 0)
 
 
 def fit(model, data, mask, ocean, steps=3000, batch=16, lr=1e-3, drop=(0.2, 0.8),
-        blob=9, w_visible=0.1, device=None, seed=0, log=200):
-    """Extra clouds hide the SAME blobs on all days of the window (clouds persist in time,
-    like real ones), so the net cannot just copy a neighbouring day. The loss is weighted
-    towards pixels that were observed in the data but hidden from the input."""
+        blob=9, w_visible=0.1, persist=True, device=None, seed=0, log=200):
+    """Extra clouds are hidden from the input during training; the loss is weighted towards
+    pixels that were observed in the data but hidden from the input.
+    persist=True : the SAME blobs hide all days of the window (clouds that last several days).
+    persist=False: an independent cloud pattern every day (what ocean_da.data.masks produces)."""
     device = device or next(model.parameters()).device
     g = torch.Generator().manual_seed(seed)
     vals = torch.tensor(np.nan_to_num(data), dtype=torch.float32, device=device)
@@ -78,10 +79,16 @@ def fit(model, data, mask, ocean, steps=3000, batch=16, lr=1e-3, drop=(0.2, 0.8)
         X, Y, M, E = [], [], [], []
         for t in ts:
             rate = drop[0] + (drop[1] - drop[0]) * torch.rand(1, generator=g).item()
-            n = torch.randn(1, 1, H, W, generator=g).to(device)
+            w_days = 2 * model.half + 1
+            nd = 1 if persist else w_days
+            n = torch.randn(nd, 1, H, W, generator=g).to(device)
             n = F.avg_pool2d(n, blob, 1, blob // 2, count_include_pad=False)
-            extra = (n > torch.quantile(n, rate)).float()[0, 0]     # 1 = stays visible
-            X.append(_window(vals, msk, oc, t, model.half, extra))
+            thr = torch.quantile(n.flatten(1), rate, dim=1).view(nd, 1, 1)
+            extra_win = (n[:, 0] > thr).float()                       # [nd,H,W], 1 = stays visible
+            if persist:
+                extra_win = extra_win.expand(w_days, H, W)
+            extra = extra_win[model.half]                             # centre day (used for the loss)
+            X.append(_window(vals, msk, oc, t, model.half, extra_win))
             Y.append(vals[t]); M.append(msk[t]); E.append(extra)
         X = torch.stack(X)
         Y, M, E = torch.stack(Y)[:, None], torch.stack(M)[:, None], torch.stack(E)[:, None]
