@@ -40,8 +40,12 @@ def first_guess(x0, rng_t):
 
 
 @torch.no_grad()
-def validate(model, data, cfg, gap=0.5, n=16, L=8):
-    """Analysis RMSE on the validation block with a fixed gap rate and fixed masks (comparable over time)."""
+def validate(model, data, cfg, gap=0.5, n=16, L=None):
+    """Analysis RMSE on the validation block with a fixed gap rate and fixed masks (comparable over time).
+    Uses the SAME horizon and spin-up as the test bench (cfg.eval.seq_len / spin_up), so the 'best'
+    checkpoint is chosen under test-like conditions."""
+    L = cfg.eval.seq_len if L is None else L
+    skip = cfg.eval.spin_up
     model.eval()
     st = torch.as_tensor(data.starts("val", L, n), device=data.device)
     x, u, _ = data.gather(st, L)
@@ -49,8 +53,8 @@ def validate(model, data, cfg, gap=0.5, n=16, L=8):
     obs = make_obs_seq(x, data.ocean, cfg.data.obs_noise, cfg.data.n_max, gap, g)
     A, _, _ = run_cycle(model, x[:, 0] * 0, u, obs)
     o = data.ocean.view(1, 1, *data.ocean.shape)
-    se = sum((((a - x[:, t]) ** 2) * o).sum() for t, a in enumerate(A) if t >= 2)
-    cnt = o.sum() * n * (L - 2)
+    se = sum((((a - x[:, t]) ** 2) * o).sum() for t, a in enumerate(A) if t >= skip)
+    cnt = o.sum() * x.shape[0] * (L - skip)
     model.train()
     return float((se / cnt).sqrt())
 
