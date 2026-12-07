@@ -24,21 +24,32 @@ ENGINE = None
 
 class Handler(BaseHTTPRequestHandler):
     def _send(self, code, body, ctype):
-        self.send_response(code)
-        self.send_header("Content-Type", ctype)
-        self.send_header("Content-Length", str(len(body)))
-        self.send_header("Access-Control-Allow-Origin", "*")
-        self.end_headers()
-        self.wfile.write(body)
+        try:
+            self.send_response(code)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(body)
+        except (ConnectionError, OSError):                       # the browser cancelled the request (reload etc.): harmless
+            pass
+
+    def _page(self, name):
+        html = adapt(open(os.path.join(HERE, name), encoding="utf-8").read(), ENGINE.cfg.data.source)
+        if name == "index.html":                                 # put the metrics straight into the page: no extra request needed
+            m = json.dumps(load_metrics(ENGINE.cfg) or None)
+            html = html.replace("<script>\n", "<script>window.MET_PRE=" + m + ";</script>\n<script>\n", 1)
+        return html.encode()
 
     def do_GET(self):
         u = urlparse(self.path)
         q = {k: v[0] for k, v in parse_qs(u.query).items()}
         try:
             if u.path in ("/", "/index.html"):
-                self._send(200, adapt(open(os.path.join(HERE, "index.html"), encoding="utf-8").read(), ENGINE.cfg.data.source).encode(), "text/html; charset=utf-8")
+                self._send(200, self._page("index.html"), "text/html; charset=utf-8")
             elif u.path == "/how-it-works.html":
-                self._send(200, adapt(open(os.path.join(HERE, "how-it-works.html"), encoding="utf-8").read(), ENGINE.cfg.data.source).encode(), "text/html; charset=utf-8")
+                self._send(200, self._page("how-it-works.html"), "text/html; charset=utf-8")
             elif u.path == "/api/metrics":
                 self._send(200, json.dumps(load_metrics(ENGINE.cfg) or {}).encode(), "application/json")
             elif u.path == "/api/info":

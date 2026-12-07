@@ -1,0 +1,7 @@
+# Same as real.yaml, but the dataset was built from the Excel workbook (scripts/build_dataset_from_excel.py).
+# Results are written under the run name "real_excel", so they never overwrite the NetCDF-based results.
+data: {source: real, path: data/processed/real_excel_dataset.npz, n_drivers: 5}
+model: {use_quantum: false}
+train: {steps_forecast: 1500, steps_assim: 2500, steps_finetune: 800, batch: 16, u_idx: 3, v_idx: 4, val_every: 250}
+eval: {n_seq: 16, gap_rates: [0.1, 0.3, 0.5, 0.8], scaling_grids: [16, 32, 48]}
+run: {name: real_excel}

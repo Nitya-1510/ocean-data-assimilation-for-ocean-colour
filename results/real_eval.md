@@ -51,9 +51,9 @@
 ## Cost
 | method | params | ms / field | peak MB |
 |---|---|---|---|
-| climatology | 0 | 0.10 | 72 |
-| persistence | 0 | 0.05 | 72 |
-| linear_kf | 0 | 2.65 | 72 |
-| enoi | 0 | 6.25 | 87 |
-| enoi_lklg | 0 | 12.32 | 87 |
-| lklg | 566685 | 13.43 | 73 |
+| climatology | 0 | 0.05 | 72 |
+| persistence | 0 | 0.08 | 72 |
+| linear_kf | 0 | 3.02 | 72 |
+| enoi | 0 | 7.28 | 87 |
+| enoi_lklg | 0 | 10.55 | 87 |
+| lklg | 566685 | 12.52 | 73 |
