@@ -1,0 +1,16 @@
+Commands
+
+Full run
+.venv\Scripts\python run.py --config configs/lklg.yaml --stage all
+
+
+Eval only, prints the tables
+.venv\Scripts\python run.py --config configs/lklg.yaml --stage eval
+
+
+Open the dashboard
+start demo\site\LKLG_demo.html
+
+Live server
+$env:DEMO_CONFIG="configs/lklg.yaml"
+.venv\Scripts\python demo/server.py and open http://localhost:8000
