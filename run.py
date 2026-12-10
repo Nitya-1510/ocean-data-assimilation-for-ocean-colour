@@ -32,12 +32,30 @@ from ocean_da.training.train_forecast import train_forecast
 from ocean_da.utils import count_params, get_device, say, seed_all
 
 
+def _synthetic_meta(cfg):
+    """The settings a synthetic dataset was generated with; stored in the file so a stale one is detected."""
+    dc = cfg.data
+    return np.array([dc.T, dc.H, dc.W, dc.n_drivers, dc.obs_noise, cfg.run.seed, dc.gap], dtype=np.float64)
+
+
+def _synthetic_is_stale(cfg):
+    """True if the saved synthetic dataset was made with different settings (e.g. by the quick config, T=900)."""
+    with np.load(cfg.data.path) as z:
+        if "meta" in z.files:
+            return not np.allclose(z["meta"], _synthetic_meta(cfg))
+        # older files have no meta: compare what the arrays can tell us
+        return z["chl"].shape != (cfg.data.T, cfg.data.H, cfg.data.W) or z["drivers"].shape[1] != cfg.data.n_drivers
+
+
 def stage_data(cfg):
-    if cfg.data.source == "synthetic" and not os.path.exists(cfg.data.path):
+    stale = cfg.data.source == "synthetic" and os.path.exists(cfg.data.path) and _synthetic_is_stale(cfg)
+    if stale:
+        say(f"existing {cfg.data.path} was generated with different settings than this config: regenerating")
+    if cfg.data.source == "synthetic" and (stale or not os.path.exists(cfg.data.path)):
         os.makedirs(os.path.dirname(cfg.data.path), exist_ok=True)
         d = make_synthetic(cfg.data.T, cfg.data.H, cfg.data.W, cfg.data.n_drivers,
                            cfg.data.obs_noise, cfg.run.seed, cfg.data.gap)
-        np.savez(cfg.data.path, **d)
+        np.savez(cfg.data.path, meta=_synthetic_meta(cfg), **d)
         say(f"wrote synthetic dataset -> {cfg.data.path}")
     elif not os.path.exists(cfg.data.path):
         raise FileNotFoundError(f"{cfg.data.path} missing: run scripts/build_dataset.py first (see README)")
