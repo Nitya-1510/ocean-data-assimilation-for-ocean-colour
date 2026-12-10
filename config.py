@@ -40,6 +40,7 @@ class ModelCfg:
     d_tok: int = 64                    # token width inside the gain network
     mem_tokens: int = 16               # memory tokens (the learned stand-in for a covariance matrix)
     rank_gain: int = 32                # r': rank of the learned gain (how many numbers summarise all innovations)
+    gain_type: str = "attention"       # 'attention' = the low-rank learned gain | 'dense' = full r x N linear map (Ablation 4 baseline)
     n_freq: int = 6                    # Fourier frequencies used to encode pixel coordinates
     heads: int = 4                     # attention heads
     stable_eps: float = 0.01           # extra damping in K; guarantees every latent mode decays at least this fast

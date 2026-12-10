@@ -21,7 +21,7 @@ import torch.nn as nn
 
 from .decoder import LatentDecoder
 from .encoder import DriverEncoder, StateEncoder
-from .gain import GainNetwork
+from .gain import DenseGain, GainNetwork
 from .koopman import KoopmanDynamics
 from .refiner import Refiner
 
@@ -53,8 +53,13 @@ class LKLG(nn.Module):
         self.driver_enc = DriverEncoder(C, m.c1, m.c2, H, W, m.r_u, kind=m.encoder)
         self.koopman = KoopmanDynamics(m.r, m.r_u, m.stable_eps)
         self.decoder = LatentDecoder(C, m.c1, m.c2, H, W, m.r, use_bloom=m.use_bloom)
-        self.gain = GainNetwork(m.r, m.d_tok, m.mem_tokens, m.rank_gain, m.n_freq, m.heads,
-                                m.use_quantum, m.n_qubits, m.q_layers) if m.use_gain else None
+        if not m.use_gain:
+            self.gain = None
+        elif m.gain_type == "dense":                                  # Ablation 4: full r x N gain, no low-rank structure
+            self.gain = DenseGain(m.r, H * W)
+        else:
+            self.gain = GainNetwork(m.r, m.d_tok, m.mem_tokens, m.rank_gain, m.n_freq, m.heads,
+                                    m.use_quantum, m.n_qubits, m.q_layers)
         self.refiner = Refiner(m.c_ref) if (m.use_refiner and m.use_gain) else None
 
     # ---- method interface ---------------------------------------------------------------------

@@ -87,3 +87,24 @@ class GainNetwork(nn.Module):
         # 5. U: depends on the forecast latent and the memory summary
         U = self.u_head(torch.cat([z_b, pooled], dim=-1)).view(B, self.r, self.rank)
         return torch.bmm(U, s.unsqueeze(-1)).squeeze(-1)                           # delta_z = U s   [B,r]
+
+
+class DenseGain(nn.Module):
+    """Ablation 4 comparison: NO low-rank structure. The innovations are placed on the full grid (zeros where no
+    observation) and mapped to the latent correction by one dense r x N matrix:  delta_z = W d_grid.
+    It has r*N parameters, so its size grows with the number of grid points N (the attention gain's does not)."""
+
+    def __init__(self, r, n_pix):
+        super().__init__()
+        self.r, self.rank = r, r
+        self.n_pix = n_pix
+        self.w = nn.Linear(n_pix, r, bias=False)
+        nn.init.normal_(self.w.weight, std=0.01 / math.sqrt(n_pix))
+        self.quantum = None
+
+    def forward(self, z_b, obs, innov):
+        B, n = innov.shape
+        d = innov * obs.valid.float()
+        grid = torch.zeros(B, self.n_pix, device=innov.device, dtype=innov.dtype).scatter_add_(1, obs.idx, d)
+        cnt = obs.valid.sum(1).clamp(min=1).float().sqrt().unsqueeze(-1)   # same sqrt(n) scaling as the attention gain
+        return self.w(grid) / cnt
